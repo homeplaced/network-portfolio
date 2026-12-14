@@ -29,3 +29,31 @@ Commit to this repo: the diagram (PNG), the IP plan (table in this file), and yo
 
 ## What I learned
 _(Fill in after completing: what you found, what broke, what you'd do differently.)_
+
+## Lab 1 results — Dec 13, 2026 (home network, discovered without router admin access)
+
+Method: `ipconfig /all`, PowerShell ping sweep of 10.0.0.0/24, then `arp -a`. MAC OUIs identified via the IEEE registry. (MAC addresses partially redacted in this public version.)
+
+**Network:** 10.0.0.0/24 · Gateway 10.0.0.1 (Technicolor/Xfinity) · DNS 75.75.75.75 / 75.75.75.76 (Comcast) · Broadcast 10.0.0.255 · 254 usable hosts
+
+| IP | Device (from MAC OUI / behavior) | Notes |
+|----|----------------------------------|-------|
+| 10.0.0.1 | Xfinity gateway (Technicolor) | Router/DHCP/DNS relay |
+| 10.0.0.55 | My Windows PC | DHCP-assigned |
+| 10.0.0.67 | Wush, Inc. device | Smart-home device — to identify |
+| 10.0.0.78 | Phone (randomized MAC) | TTL=64, Wi-Fi jitter 5–67ms on ping |
+| 10.0.0.103 | Samsung Electronics | TV or mobile device |
+| 10.0.0.108 | Phone/tablet (randomized MAC) | Private Wi-Fi address |
+| 10.0.0.124 | Lexmark printer | Candidate for a DHCP reservation so it never "disappears" |
+| 10.0.0.219 | Roku | Streaming device |
+| 10.0.0.228 | Amazon device | Echo / Fire TV / Ring family |
+
+**Observations**
+- 9 live hosts found by ping sweep + ARP, without router credentials — discovery works from any endpoint.
+- Two devices use randomized (locally administered) MACs — normal for modern phones; identifiable by the second hex digit (2/6/A/E).
+- TTL=64 on ping replies indicates a Linux/Android/Apple-family OS (Windows starts at 128) — a quick fingerprinting trick.
+- The static 224.x / 239.x / 255.255.255.255 ARP entries are multicast/broadcast groups, not devices.
+- Improvement candidates: DHCP reservation for the Lexmark printer; identify the Wush device; document static-vs-DHCP for each host once router access is available.
+
+## What I learned
+ARP plus a ping sweep maps a network from the inside with no admin access. The OUI (first half of a MAC) names the manufacturer, randomized MACs are recognizable on sight, and ping TTL/latency patterns fingerprint device types. Subnetting stopped being abstract: 255.255.255.0 = /24 = 254 hosts is now tied to a network I can see.
